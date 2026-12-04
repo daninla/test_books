@@ -2,10 +2,5 @@
   "name": "book-exchange",
   "version": "1.0.0",
   "private": true,
-  "workspaces": ["back", "front"],
-  "scripts": {
-    "dev:back": "npm run dev --workspace=back",
-    "dev:front": "npm run dev --workspace=front",
-    "build": "npm run build --workspace=back && npm run build --workspace=front"
-  }
+  "workspaces": ["back", "front"]
 }

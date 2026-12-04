@@ -1,0 +1,134 @@
+import bcrypt from "bcrypt";
+import {
+  SEED_BOOKS,
+  SEED_EXCHANGE_REQUEST,
+  SEED_USERS,
+} from "../constants/index.js";
+import sequelize from "../config/dbConfig.js";
+import {
+  Book,
+  ExchangeRequest,
+  ExchangeRequestBook,
+  initializeModels,
+  User,
+} from "./models/index.js";
+
+const seedPassword = process.env.SEED_PASSWORD;
+
+if (!seedPassword) {
+  throw new Error("SEED_PASSWORD must be set before running database seeds");
+}
+
+const run = async (): Promise<void> => {
+  initializeModels(sequelize);
+
+  try {
+    await sequelize.authenticate();
+
+    await sequelize.transaction(async (transaction) => {
+      const passwordHash = await bcrypt.hash(seedPassword, 12);
+      const usersByEmail = new Map<string, User>();
+
+      for (const seedUser of SEED_USERS) {
+        const [user] = await User.findOrCreate({
+          where: { email: seedUser.email },
+          defaults: { ...seedUser, passwordHash },
+          transaction,
+        });
+
+        usersByEmail.set(user.email, user);
+      }
+
+      const booksByOwnerAndName = new Map<string, Book>();
+
+      for (const seedBook of SEED_BOOKS) {
+        const owner = usersByEmail.get(seedBook.ownerEmail);
+
+        if (!owner) {
+          throw new Error(`Seed owner not found: ${seedBook.ownerEmail}`);
+        }
+
+        const [book] = await Book.findOrCreate({
+          where: {
+            name: seedBook.name,
+            author: seedBook.author,
+            ownerId: owner.id,
+          },
+          defaults: {
+            name: seedBook.name,
+            author: seedBook.author,
+            photoUrl: null,
+            ownerId: owner.id,
+          },
+          transaction,
+        });
+
+        booksByOwnerAndName.set(`${seedBook.ownerEmail}:${seedBook.name}`, book);
+      }
+
+      const sender = usersByEmail.get(SEED_EXCHANGE_REQUEST.senderEmail);
+      const recipient = usersByEmail.get(SEED_EXCHANGE_REQUEST.recipientEmail);
+      const requestedBook = booksByOwnerAndName.get(
+        `${SEED_EXCHANGE_REQUEST.recipientEmail}:${SEED_EXCHANGE_REQUEST.requestedBookName}`,
+      );
+
+      if (!sender || !recipient || !requestedBook) {
+        throw new Error("Seed exchange request references missing seed records");
+      }
+
+      const [exchangeRequest] = await ExchangeRequest.findOrCreate({
+        where: {
+          senderId: sender.id,
+          recipientId: recipient.id,
+          requestedBookId: requestedBook.id,
+        },
+        defaults: {
+          senderId: sender.id,
+          recipientId: recipient.id,
+          requestedBookId: requestedBook.id,
+          status: "pending",
+        },
+        transaction,
+      });
+
+      for (const offeredBookName of SEED_EXCHANGE_REQUEST.offeredBookNames) {
+        const offeredBook = booksByOwnerAndName.get(
+          `${SEED_EXCHANGE_REQUEST.senderEmail}:${offeredBookName}`,
+        );
+
+        if (!offeredBook) {
+          throw new Error(`Seed offered book not found: ${offeredBookName}`);
+        }
+
+        await ExchangeRequestBook.findOrCreate({
+          where: {
+            exchangeRequestId: exchangeRequest.id,
+            bookId: offeredBook.id,
+          },
+          defaults: {
+            exchangeRequestId: exchangeRequest.id,
+            bookId: offeredBook.id,
+          },
+          transaction,
+        });
+      }
+    });
+
+    const [userCount, bookCount, requestCount] = await Promise.all([
+      User.count(),
+      Book.count(),
+      ExchangeRequest.count(),
+    ]);
+
+    console.info(
+      `Seed complete: ${userCount} users, ${bookCount} books, ${requestCount} exchange requests.`,
+    );
+  } finally {
+    await sequelize.close();
+  }
+};
+
+void run().catch((error: unknown) => {
+  console.error("Database seed failed:", error);
+  process.exitCode = 1;
+});
