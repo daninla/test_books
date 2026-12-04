@@ -27,6 +27,7 @@ export type BookListParams = {
   page: number;
   limit: number;
   search?: string;
+  sort?: "asc" | "desc";
 };
 
 export type MyBook = Omit<Book, "owner">;

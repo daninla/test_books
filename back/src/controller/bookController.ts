@@ -15,7 +15,8 @@ export const listBooks: RequestHandler = asyncHandler(
     const { page, limit } = request.pagination!;
     const { search } = request.query as unknown as BookSearchQuery;
 
-    response.status(200).json(await findBooks({ page, limit, search }));
+    const { sort } = request.query as unknown as BookSearchQuery;
+    response.status(200).json(await findBooks({ page, limit, search, sort }));
   },
 );
 

@@ -32,6 +32,7 @@ export default function Navbar() {
                 {user.name} · Кабінет
               </Button>
               <Button component={Link} href="/me/exchange-requests">Запити</Button>
+              {user.role === "admin" && <Button component={Link} href="/admin">Адмінка</Button>}
               <Button onClick={signOut}>Вийти</Button>
             </> : hasHydrated ? <>
               <Button component={Link} href="/login">Увійти</Button>

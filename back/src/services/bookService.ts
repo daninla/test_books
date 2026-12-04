@@ -16,9 +16,10 @@ export interface ListBooksInput {
   page: number;
   limit: number;
   search?: string;
+  sort: "asc" | "desc";
 }
 
-export const listBooks = async ({ page, limit, search }: ListBooksInput) => {
+export const listBooks = async ({ page, limit, search, sort }: ListBooksInput) => {
   const where: WhereOptions = search
     ? {
         [Op.or]: [
@@ -32,7 +33,7 @@ export const listBooks = async ({ page, limit, search }: ListBooksInput) => {
     where,
     include: [ownerPreview],
     order: [
-      [fn("LOWER", col("Book.name")), "ASC"],
+      [fn("LOWER", col("Book.name")), sort.toUpperCase()],
       ["id", "ASC"],
     ],
     limit,

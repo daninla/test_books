@@ -12,6 +12,7 @@ export const bookIdParamsSchema = z
 export const bookSearchQuerySchema = z
   .object({
     search: z.string().trim().min(1).max(100).optional(),
+    sort: z.enum(["asc", "desc"]).default("asc"),
   })
   .passthrough();
 

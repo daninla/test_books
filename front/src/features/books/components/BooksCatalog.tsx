@@ -8,6 +8,7 @@ import {
   Pagination,
   Skeleton,
   Stack,
+  MenuItem,
   TextField,
   Typography,
 } from "@mui/material";
@@ -20,10 +21,12 @@ const PAGE_SIZE = 12;
 export default function BooksCatalog() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [sort, setSort] = useState<"asc" | "desc">("asc");
   const debouncedSearch = useDebounce(search.trim(), 300);
   const booksQuery = useBooks({
     page,
     limit: PAGE_SIZE,
+    sort,
     ...(debouncedSearch ? { search: debouncedSearch } : {}),
   });
 
@@ -42,16 +45,32 @@ export default function BooksCatalog() {
           </Typography>
         </Box>
 
-        <TextField
-          label="Пошук за назвою або автором"
-          value={search}
-          onChange={(event) => {
-            setSearch(event.target.value);
-            setPage(1);
-          }}
-          fullWidth
-          slotProps={{ inputLabel: { shrink: true } }}
-        />
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+          <TextField
+            label="Пошук за назвою або автором"
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setPage(1);
+            }}
+            fullWidth
+            slotProps={{ inputLabel: { shrink: true } }}
+          />
+          <TextField
+            select
+            label="Сортування"
+            value={sort}
+            onChange={(event) => {
+              setSort(event.target.value as "asc" | "desc");
+              setPage(1);
+            }}
+            sx={{ minWidth: { sm: 220 } }}
+            slotProps={{ inputLabel: { shrink: true } }}
+          >
+            <MenuItem value="asc">За алфавітом: А—Я</MenuItem>
+            <MenuItem value="desc">За алфавітом: Я—А</MenuItem>
+          </TextField>
+        </Stack>
 
         {booksQuery.isError && (
           <Alert severity="error">
