@@ -1,7 +1,7 @@
 import type { RequestHandler } from "express";
+import createHttpError from "http-errors";
 import jwt, { type JwtPayload } from "jsonwebtoken";
 import { USER_ROLES } from "../constants/roles.js";
-import { AppError } from "../utils/errors/AppError.js";
 
 interface AccessTokenPayload extends JwtPayload {
   role?: string;
@@ -12,20 +12,20 @@ const authMiddleware: RequestHandler = (request, _response, next) => {
   const tokenMatch = authorization?.match(/^Bearer\s+(\S+)$/i);
 
   if (!tokenMatch) {
-    return next(new AppError("Authentication required", 401));
+    return next(createHttpError(401, "Authentication required"));
   }
 
   const secret = process.env.JWT_SECRET;
 
   if (!secret) {
-    return next(new AppError("Authentication is not configured", 500));
+    return next(createHttpError(500, "Authentication is not configured"));
   }
 
   try {
     const decoded = jwt.verify(tokenMatch[1], secret);
 
     if (typeof decoded !== "object" || decoded === null) {
-      return next(new AppError("Invalid access token", 401));
+      return next(createHttpError(401, "Invalid access token"));
     }
 
     const payload = decoded as AccessTokenPayload;
@@ -42,7 +42,7 @@ const authMiddleware: RequestHandler = (request, _response, next) => {
       payload.exp * 1000 <= Date.now() ||
       !USER_ROLES.includes(payload.role as (typeof USER_ROLES)[number])
     ) {
-      return next(new AppError("Invalid access token", 401));
+      return next(createHttpError(401, "Invalid access token"));
     }
 
     request.user = {
@@ -52,7 +52,7 @@ const authMiddleware: RequestHandler = (request, _response, next) => {
 
     return next();
   } catch {
-    return next(new AppError("Invalid or expired token", 401));
+    return next(createHttpError(401, "Invalid or expired token"));
   }
 };
 
@@ -61,12 +61,12 @@ export const authorizeRoles = (
 ): RequestHandler =>
   (request, _response, next) => {
     if (!request.user) {
-      return next(new AppError("Authentication required", 401));
+      return next(createHttpError(401, "Authentication required"));
     }
 
     if (!allowedRoles.includes(request.user.role)) {
       return next(
-        new AppError("You do not have permission to access this resource", 403),
+        createHttpError(403, "You do not have permission to access this resource"),
       );
     }
 

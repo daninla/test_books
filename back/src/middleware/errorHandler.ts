@@ -1,4 +1,5 @@
 import type { ErrorRequestHandler, RequestHandler } from "express";
+import createHttpError from "http-errors";
 import { MulterError } from "multer";
 import {
   ForeignKeyConstraintError,
@@ -6,7 +7,6 @@ import {
   ValidationError,
 } from "sequelize";
 import { ZodError } from "zod";
-import { AppError } from "../utils/errors/AppError.js";
 
 const errorHandler: ErrorRequestHandler = (
   error: unknown,
@@ -14,8 +14,10 @@ const errorHandler: ErrorRequestHandler = (
   response,
   _next,
 ) => {
-  if (error instanceof AppError) {
-    response.status(error.statusCode).json({ message: error.message });
+  if (createHttpError.isHttpError(error)) {
+    response.status(error.statusCode).json({
+      message: error.expose ? error.message : "Internal server error",
+    });
     return;
   }
 
@@ -75,9 +77,9 @@ const errorHandler: ErrorRequestHandler = (
 
 export const notFoundHandler: RequestHandler = (request, _response, next) =>
   next(
-    new AppError(
-      `Route not found: ${request.method} ${request.originalUrl}`,
+    createHttpError(
       404,
+      `Route not found: ${request.method} ${request.originalUrl}`,
     ),
   );
 
