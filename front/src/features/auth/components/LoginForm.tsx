@@ -29,7 +29,7 @@ export default function LoginForm() {
 
   const onSubmit = handleSubmit(async (values) => {
     await loginMutation.mutateAsync(values);
-    router.replace("/");
+    router.replace("/books");
   });
 
   return (
@@ -55,6 +55,7 @@ export default function LoginForm() {
             autoComplete="email"
             autoFocus
             fullWidth
+            slotProps={{ inputLabel: { shrink: true } }}
             {...register("email")}
             error={Boolean(errors.email)}
             helperText={errors.email?.message}
@@ -64,6 +65,7 @@ export default function LoginForm() {
             type="password"
             autoComplete="current-password"
             fullWidth
+            slotProps={{ inputLabel: { shrink: true } }}
             {...register("password")}
             error={Boolean(errors.password)}
             helperText={errors.password?.message}

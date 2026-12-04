@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 1000">
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#183b37"/><stop offset="1" stop-color="#071b24"/></linearGradient><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#f4d28b"/><stop offset="1" stop-color="#d17d4b"/></linearGradient></defs>
+  <rect width="700" height="1000" fill="url(#bg)"/><circle cx="350" cy="430" r="190" fill="url(#sun)"/>
+  <path d="M0 670Q150 600 300 700T700 660V1000H0Z" fill="#102c32"/><path d="M0 760Q200 680 380 790T700 730V1000H0Z" fill="#091c26"/>
+  <path d="M90 120H610M90 880H610" stroke="#e3bf78" stroke-width="3" opacity=".8"/><text x="350" y="210" fill="#f7e9c9" font-family="Georgia,serif" font-size="76" text-anchor="middle" letter-spacing="10">КОБЗАР</text>
+  <text x="350" y="825" fill="#f7e9c9" font-family="Georgia,serif" font-size="32" text-anchor="middle" letter-spacing="4">ТАРАС ШЕВЧЕНКО</text>
+</svg>

@@ -29,7 +29,7 @@ export default function RegisterForm() {
 
   const onSubmit = handleSubmit(async (values) => {
     await registerMutation.mutateAsync(values);
-    router.replace("/");
+    router.replace("/books");
   });
 
   return (
@@ -54,6 +54,7 @@ export default function RegisterForm() {
             autoComplete="name"
             autoFocus
             fullWidth
+            slotProps={{ inputLabel: { shrink: true } }}
             {...register("name")}
             error={Boolean(errors.name)}
             helperText={errors.name?.message}
@@ -63,6 +64,7 @@ export default function RegisterForm() {
             type="email"
             autoComplete="email"
             fullWidth
+            slotProps={{ inputLabel: { shrink: true } }}
             {...register("email")}
             error={Boolean(errors.email)}
             helperText={errors.email?.message}
@@ -72,6 +74,7 @@ export default function RegisterForm() {
             type="password"
             autoComplete="new-password"
             fullWidth
+            slotProps={{ inputLabel: { shrink: true } }}
             {...register("password")}
             error={Boolean(errors.password)}
             helperText={errors.password?.message ?? "Щонайменше 8 символів"}

@@ -26,12 +26,13 @@ export const SEED_BOOKS: ReadonlyArray<{
   name: string;
   author: string;
   ownerEmail: string;
+  photoUrl: string;
 }> = [
-  { name: "Кобзар", author: "Тарас Шевченко", ownerEmail: "olena@example.test" },
-  { name: "Тигролови", author: "Іван Багряний", ownerEmail: "olena@example.test" },
-  { name: "Місто", author: "Валер'ян Підмогильний", ownerEmail: "olena@example.test" },
-  { name: "Маленький принц", author: "Антуан де Сент-Екзюпері", ownerEmail: "taras@example.test" },
-  { name: "1984", author: "Джордж Орвелл", ownerEmail: "taras@example.test" },
+  { name: "Кобзар", author: "Тарас Шевченко", ownerEmail: "olena@example.test", photoUrl: "/covers/kobzar.svg" },
+  { name: "Тигролови", author: "Іван Багряний", ownerEmail: "olena@example.test", photoUrl: "/covers/tigrolovy.svg" },
+  { name: "Місто", author: "Валер'ян Підмогильний", ownerEmail: "olena@example.test", photoUrl: "/covers/misto.svg" },
+  { name: "Маленький принц", author: "Антуан де Сент-Екзюпері", ownerEmail: "taras@example.test", photoUrl: "/covers/malenkyi-prynts.svg" },
+  { name: "1984", author: "Джордж Орвелл", ownerEmail: "taras@example.test", photoUrl: "/covers/1984.svg" },
 ];
 
 export const SEED_EXCHANGE_REQUEST = {

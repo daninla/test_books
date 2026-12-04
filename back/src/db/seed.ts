@@ -57,14 +57,23 @@ const run = async (): Promise<void> => {
           defaults: {
             name: seedBook.name,
             author: seedBook.author,
-            photoUrl: null,
+            photoUrl: seedBook.photoUrl,
             ownerId: owner.id,
           },
           transaction,
         });
 
+        if (!book.photoUrl) {
+          await book.update({ photoUrl: seedBook.photoUrl }, { transaction });
+        }
+
         booksByOwnerAndName.set(`${seedBook.ownerEmail}:${seedBook.name}`, book);
       }
+
+      await Book.update(
+        { photoUrl: "/covers/default-book.svg" },
+        { where: { photoUrl: null }, transaction },
+      );
 
       const sender = usersByEmail.get(SEED_EXCHANGE_REQUEST.senderEmail);
       const recipient = usersByEmail.get(SEED_EXCHANGE_REQUEST.recipientEmail);
