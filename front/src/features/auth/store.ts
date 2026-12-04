@@ -8,6 +8,7 @@ type AuthState = {
   hasHydrated: boolean;
   setSession: (session: AuthSession) => void;
   clearSession: () => void;
+  setUser: (user: AuthUser) => void;
   setHasHydrated: () => void;
 };
 
@@ -19,6 +20,7 @@ export const useAuthStore = create<AuthState>()(
       hasHydrated: false,
       setSession: ({ user, accessToken }) => set({ user, accessToken }),
       clearSession: () => set({ user: null, accessToken: null }),
+      setUser: (user) => set({ user }),
       setHasHydrated: () => set({ hasHydrated: true }),
     }),
     {

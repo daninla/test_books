@@ -20,6 +20,7 @@ import AuthGuard from "@/features/auth/components/AuthGuard";
 import { useDeleteBook, useMyBooks } from "../hooks";
 import { resolveBookPhotoUrl } from "../api";
 import AddBookForm from "./AddBookForm";
+import { formatBookCount } from "@/shared/utils/formatBookCount";
 
 const PAGE_SIZE = 12;
 
@@ -70,8 +71,14 @@ function MyBooksContent() {
               ))}
             </Box>
             {(booksQuery.data?.pagination.totalPages ?? 0) > 1 && <Pagination aria-label="Сторінки моїх книг" page={page} count={booksQuery.data?.pagination.totalPages ?? 1} onChange={(_event, nextPage) => setPage(nextPage)} sx={{ alignSelf: "center" }} />}
+            <Typography variant="body2" color="text.secondary" textAlign="center">
+              Сторінка {page} із {Math.max(booksQuery.data?.pagination.totalPages ?? 0, 1)} · на сторінці {formatBookCount(books.length)} · усього {formatBookCount(booksQuery.data?.pagination.totalItems ?? 0)}
+            </Typography>
           </>
-        ) : !booksQuery.isError ? <Alert severity="info">Ви ще не додали жодної книги.</Alert> : null}
+        ) : !booksQuery.isError ? <>
+          <Alert severity="info">Ви ще не додали жодної книги.</Alert>
+          <Typography variant="body2" color="text.secondary" textAlign="center">Сторінка 1 із 1 · на сторінці {formatBookCount(0)} · усього {formatBookCount(0)}</Typography>
+        </> : null}
       </Stack>
       <Dialog open={Boolean(bookToDelete)} onClose={() => setBookToDelete(null)}>
         <DialogTitle>Видалити книгу?</DialogTitle>

@@ -33,6 +33,23 @@ api.interceptors.response.use(
       if (message) {
         error.message = message;
       }
+
+      const isAuthenticationEndpoint = [
+        "/login",
+        "/register",
+        "/forgot-password",
+        "/reset-password",
+      ].some((endpoint) => error.config?.url?.endsWith(endpoint));
+
+      if (
+        error.response?.status === 401 &&
+        !isAuthenticationEndpoint &&
+        typeof window !== "undefined" &&
+        useAuthStore.getState().accessToken
+      ) {
+        useAuthStore.getState().clearSession();
+        window.location.replace("/login?session=expired");
+      }
     }
 
     return Promise.reject(error);

@@ -21,3 +21,7 @@ export const updateUser = async (input: UpdateAdminUserInput & { id: number }) =
 export const deleteUser = async (id: number) => {
   await api.delete(`/users/${id}`);
 };
+
+export const deleteAnyBook = async (id: number) => {
+  await api.delete(`/books/${id}`);
+};

@@ -19,6 +19,8 @@ export class User extends Model<
   declare passwordHash: string;
   declare role: CreationOptional<UserRole>;
   declare avatarUrl: CreationOptional<string | null>;
+  declare passwordResetTokenHash: CreationOptional<string | null>;
+  declare passwordResetExpiresAt: CreationOptional<Date | null>;
   declare createdAt: CreationOptional<Date>;
   declare updatedAt: CreationOptional<Date>;
 }
@@ -57,6 +59,16 @@ export const initializeUserModel = (sequelize: Sequelize): void => {
         type: DataTypes.STRING,
         allowNull: true,
         field: "avatar_url",
+      },
+      passwordResetTokenHash: {
+        type: DataTypes.STRING(64),
+        allowNull: true,
+        field: "password_reset_token_hash",
+      },
+      passwordResetExpiresAt: {
+        type: DataTypes.DATE,
+        allowNull: true,
+        field: "password_reset_expires_at",
       },
       createdAt: DataTypes.DATE,
       updatedAt: DataTypes.DATE,

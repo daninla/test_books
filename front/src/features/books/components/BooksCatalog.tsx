@@ -15,6 +15,7 @@ import {
 import BookCard from "./BookCard";
 import { useBooks } from "../hooks";
 import { useDebounce } from "@/shared/hooks/useDebounce";
+import { formatBookCount } from "@/shared/utils/formatBookCount";
 
 const PAGE_SIZE = 12;
 
@@ -113,9 +114,12 @@ export default function BooksCatalog() {
                 page={page}
                 count={totalPages}
                 onChange={(_event, nextPage) => setPage(nextPage)}
-                sx={{ alignSelf: "center", pt: 2 }}
+                sx={{ alignSelf: "center" }}
               />
             )}
+            <Typography variant="body2" color="text.secondary" textAlign="center">
+              Сторінка {page} із {Math.max(totalPages, 1)} · на сторінці {formatBookCount(books.length)} · усього {formatBookCount(booksQuery.data?.pagination.totalItems ?? 0)}
+            </Typography>
           </>
         ) : (
           !booksQuery.isError && (
@@ -125,6 +129,11 @@ export default function BooksCatalog() {
                 : "У каталозі поки немає книг."}
             </Alert>
           )
+        )}
+        {books.length === 0 && !booksQuery.isPending && !booksQuery.isError && (
+          <Typography variant="body2" color="text.secondary" textAlign="center">
+            Сторінка 1 із 1 · на сторінці {formatBookCount(0)}
+          </Typography>
         )}
       </Stack>
     </Container>

@@ -18,7 +18,10 @@ import {
 import { loginSchema, type LoginInput } from "../schemas";
 import { useLogin } from "../hooks";
 
-export default function LoginForm() {
+export default function LoginForm({
+  sessionExpired = false,
+  passwordReset = false,
+}: { sessionExpired?: boolean; passwordReset?: boolean }) {
   const router = useRouter();
   const loginMutation = useLogin();
   const {
@@ -44,6 +47,9 @@ export default function LoginForm() {
               Увійдіть, щоб керувати книгами та запитами на обмін.
             </Typography>
           </Box>
+
+          {sessionExpired && <Alert severity="info">Сесія завершилася. Увійдіть, щоб продовжити роботу.</Alert>}
+          {passwordReset && <Alert severity="success">Пароль змінено. Увійдіть із новим паролем.</Alert>}
 
           {loginMutation.isError && (
             <Alert severity="error">{loginMutation.error.message}</Alert>
@@ -78,6 +84,11 @@ export default function LoginForm() {
           >
             {loginMutation.isPending ? "Вхід…" : "Увійти"}
           </Button>
+          <Typography variant="body2" textAlign="center">
+            <MuiLink component={Link} href="/forgot-password" underline="hover">
+              Забули пароль?
+            </MuiLink>
+          </Typography>
           <Typography variant="body2" textAlign="center">
             Ще не маєте облікового запису?{" "}
             <MuiLink component={Link} href="/register" underline="hover">

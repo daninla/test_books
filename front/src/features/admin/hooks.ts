@@ -1,6 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createUser, deleteUser, getUsers, updateUser } from "./api";
 import { adminQueryKeys } from "./queryKeys";
+import { deleteAnyBook } from "./api";
+import { bookQueryKeys } from "@/features/books/queryKeys";
 
 export const useUsers = (params: { page: number; limit: number }) =>
   useQuery({
@@ -27,4 +29,12 @@ export const useUpdateUser = () => {
 export const useDeleteUser = () => {
   const invalidateUsers = useInvalidateUsers();
   return useMutation({ mutationFn: deleteUser, onSuccess: invalidateUsers });
+};
+
+export const useDeleteAnyBook = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteAnyBook,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: bookQueryKeys.all }),
+  });
 };

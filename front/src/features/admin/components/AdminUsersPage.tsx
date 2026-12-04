@@ -65,7 +65,10 @@ function AdminUsersContent() {
             <Typography component="h1" variant="h3" fontWeight={700}>Користувачі</Typography>
             <Typography color="text.secondary" sx={{ mt: 1 }}>Керуйте обліковими записами та ролями.</Typography>
           </Box>
-          <Button variant="contained" startIcon={<AddIcon />} onClick={() => setIsCreating(true)}>Додати користувача</Button>
+          <Stack direction="row" spacing={1}>
+            <Button component="a" href="/admin/books" variant="outlined">Керування книгами</Button>
+            <Button variant="contained" startIcon={<AddIcon />} onClick={() => setIsCreating(true)}>Додати користувача</Button>
+          </Stack>
         </Stack>
         {usersQuery.isError && <Alert severity="error">{usersQuery.error.message || "Не вдалося завантажити список користувачів."}</Alert>}
         {deleteMutation.isError && !userToDelete && <Alert severity="error">{deleteMutation.error.message || "Не вдалося видалити користувача."}</Alert>}

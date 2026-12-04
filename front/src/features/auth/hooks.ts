@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { login, register } from "./api";
+import { login, register, requestPasswordReset, resetPassword } from "./api";
 import type { LoginInput, RegisterInput } from "./schemas";
 import { useAuthStore } from "./store";
 
@@ -14,3 +14,7 @@ export const useRegister = () =>
     mutationFn: (input: RegisterInput) => register(input),
     onSuccess: (session) => useAuthStore.getState().setSession(session),
   });
+
+export const useForgotPassword = () => useMutation({ mutationFn: requestPasswordReset });
+
+export const useResetPassword = () => useMutation({ mutationFn: resetPassword });
