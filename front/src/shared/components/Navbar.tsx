@@ -31,6 +31,7 @@ export default function Navbar() {
               <Button component={Link} href="/me/books" color="inherit" sx={{ textTransform: "none" }}>
                 {user.name} · Кабінет
               </Button>
+              <Button component={Link} href="/me/exchange-requests">Запити</Button>
               <Button onClick={signOut}>Вийти</Button>
             </> : hasHydrated ? <>
               <Button component={Link} href="/login">Увійти</Button>

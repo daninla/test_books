@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import { resolveBookPhotoUrl } from "../api";
 import { useBook } from "../hooks";
+import ExchangeButton from "@/features/exchange/components/ExchangeButton";
 
 type BookDetailsProps = {
   bookId: number;
@@ -80,6 +81,7 @@ export default function BookDetails({ bookId }: BookDetailsProps) {
             <Typography>
               Власник: <strong>{book.owner.name}</strong>
             </Typography>
+            <ExchangeButton requestedBookId={book.id} ownerId={book.owner.id} />
           </Stack>
         </Box>
       </Stack>

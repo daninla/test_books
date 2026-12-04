@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 1000">
-  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#111c45"/><stop offset="1" stop-color="#263f73"/></linearGradient></defs>
-  <rect width="700" height="1000" fill="url(#bg)"/><g fill="#fff4ce"><circle cx="110" cy="250" r="4"/><circle cx="570" cy="210" r="5"/><circle cx="510" cy="500" r="3"/><circle cx="145" cy="600" r="5"/><circle cx="580" cy="740" r="4"/><circle cx="270" cy="320" r="3"/></g>
-  <circle cx="350" cy="520" r="170" fill="#eabf65"/><path d="M350 690c-100-95-110-230-40-300 20 52 80 52 100 0 70 70 60 205-40 300z" fill="#df8d58"/>
-  <path d="M225 550q125-100 250 0M250 580q100-55 200 0" fill="none" stroke="#a95054" stroke-width="8"/>
-  <text x="350" y="145" fill="#fff4ce" font-family="Georgia,serif" font-size="53" text-anchor="middle" letter-spacing="4">МАЛЕНЬКИЙ</text><text x="350" y="205" fill="#fff4ce" font-family="Georgia,serif" font-size="53" text-anchor="middle" letter-spacing="8">ПРИНЦ</text>
-  <text x="350" y="900" fill="#fff4ce" font-family="Georgia,serif" font-size="24" text-anchor="middle">АНТУАН ДЕ СЕНТ-ЕКЗЮПЕРІ</text>
-</svg>

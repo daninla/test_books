@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 1000">
-  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#f2a348"/><stop offset=".48" stop-color="#c25132"/><stop offset="1" stop-color="#241b28"/></linearGradient></defs>
-  <rect width="700" height="1000" fill="url(#bg)"/><circle cx="520" cy="350" r="105" fill="#ffd47b" opacity=".85"/>
-  <path d="M0 550 120 420 220 570 330 380 460 570 570 400 700 560V1000H0Z" fill="#5a2d32"/><path d="M0 650 120 500 255 680 400 470 530 660 650 490 700 550V1000H0Z" fill="#292333"/>
-  <path d="M0 800 170 730 300 790 430 700 700 820V1000H0Z" fill="#171a25"/><path d="M110 620l-35 70 45-17-25 65 60-75-38 7 37-50zM500 610l-34 72 45-20-22 68 57-79-37 9 37-50z" fill="#e9a350"/>
-  <text x="350" y="170" fill="#fff0d5" font-family="Georgia,serif" font-size="64" text-anchor="middle" letter-spacing="7">ТИГРОЛОВИ</text><text x="350" y="910" fill="#fff0d5" font-family="Georgia,serif" font-size="30" text-anchor="middle" letter-spacing="3">ІВАН БАГРЯНИЙ</text>
-</svg>

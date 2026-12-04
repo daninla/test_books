@@ -28,11 +28,11 @@ export const SEED_BOOKS: ReadonlyArray<{
   ownerEmail: string;
   photoUrl: string;
 }> = [
-  { name: "Кобзар", author: "Тарас Шевченко", ownerEmail: "olena@example.test", photoUrl: "/covers/kobzar.svg" },
-  { name: "Тигролови", author: "Іван Багряний", ownerEmail: "olena@example.test", photoUrl: "/covers/tigrolovy.svg" },
-  { name: "Місто", author: "Валер'ян Підмогильний", ownerEmail: "olena@example.test", photoUrl: "/covers/misto.svg" },
-  { name: "Маленький принц", author: "Антуан де Сент-Екзюпері", ownerEmail: "taras@example.test", photoUrl: "/covers/malenkyi-prynts.svg" },
-  { name: "1984", author: "Джордж Орвелл", ownerEmail: "taras@example.test", photoUrl: "/covers/1984.svg" },
+  { name: "Кобзар", author: "Тарас Шевченко", ownerEmail: "olena@example.test", photoUrl: "/covers/kobzar.webp" },
+  { name: "Тигролови", author: "Іван Багряний", ownerEmail: "olena@example.test", photoUrl: "/covers/tigrolovy.webp" },
+  { name: "Місто", author: "Валер'ян Підмогильний", ownerEmail: "olena@example.test", photoUrl: "/covers/misto.jpg" },
+  { name: "Маленький принц", author: "Антуан де Сент-Екзюпері", ownerEmail: "taras@example.test", photoUrl: "/covers/malenkyi-prynts.jpg" },
+  { name: "1984", author: "Джордж Орвелл", ownerEmail: "taras@example.test", photoUrl: "/covers/1984.jpg" },
 ];
 
 export const SEED_EXCHANGE_REQUEST = {

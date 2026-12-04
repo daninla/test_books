@@ -63,7 +63,7 @@ const run = async (): Promise<void> => {
           transaction,
         });
 
-        if (!book.photoUrl) {
+        if (!book.photoUrl || book.photoUrl.startsWith("/covers/")) {
           await book.update({ photoUrl: seedBook.photoUrl }, { transaction });
         }
 
