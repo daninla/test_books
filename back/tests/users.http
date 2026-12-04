@@ -1,0 +1,83 @@
+@baseUrl = http://localhost:5000
+@testPassword = LocalTestPassword123!
+@seedPassword = PASTE_SEED_PASSWORD_HERE
+
+### Login as seed admin — set seedPassword above first; expected 200
+# @name adminLogin
+POST {{baseUrl}}/api/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.test",
+  "password": "{{seedPassword}}"
+}
+
+### Users list without token — expected 401
+GET {{baseUrl}}/api/users?page=1&limit=20
+
+### Login as a regular seed user — expected 200
+# @name userLogin
+POST {{baseUrl}}/api/login
+Content-Type: application/json
+
+{
+  "email": "olena@example.test",
+  "password": "{{seedPassword}}"
+}
+
+### Regular user cannot access admin user routes — expected 403
+GET {{baseUrl}}/api/users?page=1&limit=20
+Authorization: Bearer {{userLogin.response.body.$.accessToken}}
+
+### Admin lists users — expected 200
+GET {{baseUrl}}/api/users?page=1&limit=20
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+### Admin creates user — expected 201
+# @name createUser
+POST {{baseUrl}}/api/users
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "REST Admin Created User",
+  "email": "rest-admin-created-{{$guid}}@example.test",
+  "password": "{{testPassword}}",
+  "role": "user"
+}
+
+### Admin reads user — expected 200
+GET {{baseUrl}}/api/users/{{createUser.response.body.$.id}}
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+### Admin updates user — expected 200
+PATCH {{baseUrl}}/api/users/{{createUser.response.body.$.id}}
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "REST Admin Updated User"
+}
+
+### Invalid user update — expected 400
+PATCH {{baseUrl}}/api/users/{{createUser.response.body.$.id}}
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{}
+
+### Regular user cannot create an admin account — expected 403
+POST {{baseUrl}}/api/users
+Authorization: Bearer {{userLogin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Not Allowed",
+  "email": "not-allowed@example.test",
+  "password": "{{testPassword}}",
+  "role": "admin"
+}
+
+### Admin deletes user — expected 204
+DELETE {{baseUrl}}/api/users/{{createUser.response.body.$.id}}
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}

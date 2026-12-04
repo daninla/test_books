@@ -1,0 +1,181 @@
+@baseUrl = http://localhost:5000
+@testPassword = LocalTestPassword123!
+
+### Register sender — expected 201
+# @name registerSender
+POST {{baseUrl}}/api/register
+Content-Type: application/json
+
+{
+  "name": "REST Exchange Sender",
+  "email": "rest-sender-{{$guid}}@example.test",
+  "password": "{{testPassword}}"
+}
+
+### Register recipient — expected 201
+# @name registerRecipient
+POST {{baseUrl}}/api/register
+Content-Type: application/json
+
+{
+  "name": "REST Exchange Recipient",
+  "email": "rest-recipient-{{$guid}}@example.test",
+  "password": "{{testPassword}}"
+}
+
+### Login sender — expected 200
+# @name loginSender
+POST {{baseUrl}}/api/login
+Content-Type: application/json
+
+{
+  "email": "{{registerSender.response.body.$.user.email}}",
+  "password": "{{testPassword}}"
+}
+
+### Login recipient — expected 200
+# @name loginRecipient
+POST {{baseUrl}}/api/login
+Content-Type: application/json
+
+{
+  "email": "{{registerRecipient.response.body.$.user.email}}",
+  "password": "{{testPassword}}"
+}
+
+### Sender creates a book to offer — expected 201
+# @name createOfferedBook
+POST {{baseUrl}}/api/me/books
+Authorization: Bearer {{loginSender.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "REST Offered Book",
+  "author": "Sender Author"
+}
+
+### Recipient creates a book to request — expected 201
+# @name createRequestedBook
+POST {{baseUrl}}/api/me/books
+Authorization: Bearer {{loginRecipient.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "REST Requested Book",
+  "author": "Recipient Author"
+}
+
+### Sender cannot request their own book — expected 400
+POST {{baseUrl}}/api/exchange-requests
+Authorization: Bearer {{loginSender.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "requestedBookId": {{createOfferedBook.response.body.$.id}},
+  "offeredBookIds": [{{createOfferedBook.response.body.$.id}}]
+}
+
+### Sender cannot offer another user's book — expected 400
+POST {{baseUrl}}/api/exchange-requests
+Authorization: Bearer {{loginSender.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "requestedBookId": {{createRequestedBook.response.body.$.id}},
+  "offeredBookIds": [{{createRequestedBook.response.body.$.id}}]
+}
+
+### Create exchange request — expected 201; notificationSent may be false without SMTP
+# @name createExchangeRequest
+POST {{baseUrl}}/api/exchange-requests
+Authorization: Bearer {{loginSender.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "requestedBookId": {{createRequestedBook.response.body.$.id}},
+  "offeredBookIds": [{{createOfferedBook.response.body.$.id}}]
+}
+
+### Duplicate pending request — expected 409
+POST {{baseUrl}}/api/exchange-requests
+Authorization: Bearer {{loginSender.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "requestedBookId": {{createRequestedBook.response.body.$.id}},
+  "offeredBookIds": [{{createOfferedBook.response.body.$.id}}]
+}
+
+### List requests sent by sender — expected 200
+GET {{baseUrl}}/api/exchange-requests/sent?page=1&limit=20
+Authorization: Bearer {{loginSender.response.body.$.accessToken}}
+
+### List requests received by recipient — expected 200
+GET {{baseUrl}}/api/exchange-requests/received?page=1&limit=20
+Authorization: Bearer {{loginRecipient.response.body.$.accessToken}}
+
+### Sender cannot accept their own request — expected 403
+PATCH {{baseUrl}}/api/exchange-requests/{{createExchangeRequest.response.body.$.request.id}}/status
+Authorization: Bearer {{loginSender.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "status": "accepted"
+}
+
+### Recipient accepts request — expected 200
+# @name acceptExchangeRequest
+PATCH {{baseUrl}}/api/exchange-requests/{{createExchangeRequest.response.body.$.request.id}}/status
+Authorization: Bearer {{loginRecipient.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "status": "accepted"
+}
+
+### Processed request cannot be changed again — expected 409
+PATCH {{baseUrl}}/api/exchange-requests/{{createExchangeRequest.response.body.$.request.id}}/status
+Authorization: Bearer {{loginRecipient.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "status": "rejected"
+}
+
+### A request can be created again after the previous one is processed — expected 201
+# @name createSecondRequest
+POST {{baseUrl}}/api/exchange-requests
+Authorization: Bearer {{loginSender.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "requestedBookId": {{createRequestedBook.response.body.$.id}},
+  "offeredBookIds": [{{createOfferedBook.response.body.$.id}}]
+}
+
+### Sender cancels their pending request — expected 200
+PATCH {{baseUrl}}/api/exchange-requests/{{createSecondRequest.response.body.$.request.id}}/status
+Authorization: Bearer {{loginSender.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "status": "cancelled"
+}
+
+### Login as admin for test cleanup — expected 200
+# @name adminLogin
+POST {{baseUrl}}/api/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.test",
+  "password": "PASTE_SEED_PASSWORD_HERE"
+}
+
+### Clean up sender and their books — expected 204
+DELETE {{baseUrl}}/api/users/{{registerSender.response.body.$.user.id}}
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+### Clean up recipient and related exchanges — expected 204
+DELETE {{baseUrl}}/api/users/{{registerRecipient.response.body.$.user.id}}
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
