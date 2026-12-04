@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Providers from "./providers";
 
 export const metadata = {
-  title: "Book Exchange",
+  title: "Обмін книжками",
   description: "Сервіс обміну книгами",
 };
 

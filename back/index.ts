@@ -10,12 +10,12 @@ const startServer = async (): Promise<void> => {
   try {
     initializeModels(sequelize);
     await sequelize.authenticate();
-    console.info("Database connection established.");
+    console.info("З’єднання з базою даних встановлено.");
     http.createServer(app).listen(port, () => {
-      console.info(`API server is listening on port ${port}.`);
+      console.info(`API-сервер запущено на порту ${port}.`);
     });
   } catch (error) {
-    console.error("Unable to connect to the database:", error);
+    console.error("Не вдалося підключитися до бази даних:", error);
   }
 };
 

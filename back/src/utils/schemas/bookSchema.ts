@@ -4,8 +4,8 @@ export const bookIdParamsSchema = z
   .object({
     id: z
       .string()
-      .regex(/^[1-9]\d*$/, "Book ID must be a positive integer")
-      .refine((id) => Number.isSafeInteger(Number(id)), "Book ID is too large"),
+      .regex(/^[1-9]\d*$/, "ID книги має бути додатним цілим числом")
+      .refine((id) => Number.isSafeInteger(Number(id)), "ID книги завеликий"),
   })
   .strict();
 

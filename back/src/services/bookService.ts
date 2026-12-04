@@ -54,7 +54,7 @@ export const getBookById = async (id: number) => {
   const book = await Book.findByPk(id, { include: [ownerPreview] });
 
   if (!book) {
-    throw createHttpError(404, "Book not found");
+    throw createHttpError(404, "Книгу не знайдено");
   }
 
   return book;
@@ -99,7 +99,7 @@ const saveBookPhoto = async (
   const extension = imageExtensionByMimeType[photo.mimetype];
 
   if (!extension) {
-    throw createHttpError(400, "Unsupported book photo format");
+    throw createHttpError(400, "Формат зображення обкладинки не підтримується");
   }
 
   await mkdir(uploadsDirectory, { recursive: true });
@@ -162,7 +162,7 @@ export const deleteOwnedBook = async (
   const book = await Book.findOne({ where: { id: bookId, ownerId } });
 
   if (!book) {
-    throw createHttpError(404, "Book not found");
+    throw createHttpError(404, "Книгу не знайдено");
   }
 
   await book.destroy();
@@ -173,7 +173,7 @@ export const deleteBook = async (bookId: number): Promise<void> => {
   const book = await Book.findByPk(bookId);
 
   if (!book) {
-    throw createHttpError(404, "Book not found");
+    throw createHttpError(404, "Книгу не знайдено");
   }
 
   await book.destroy();

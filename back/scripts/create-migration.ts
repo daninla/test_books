@@ -31,4 +31,4 @@ export const down: Migration = async ({ context: queryInterface }) => {
 
 await mkdir(migrationsDirectory, { recursive: true });
 await writeFile(migrationPath, template, { flag: "wx" });
-console.info(`Created migration: ${path.relative(process.cwd(), migrationPath)}`);
+console.info(`Створено міграцію: ${path.relative(process.cwd(), migrationPath)}`);

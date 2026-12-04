@@ -80,11 +80,11 @@ const requirePendingRequest = async (
   });
 
   if (!exchangeRequest) {
-    throw createHttpError(404, "Exchange request not found");
+    throw createHttpError(404, "Запит на обмін не знайдено");
   }
 
   if (exchangeRequest.status !== "pending") {
-    throw createHttpError(409, "This exchange request has already been processed");
+    throw createHttpError(409, "Цей запит на обмін уже опрацьовано");
   }
 
   return exchangeRequest;
@@ -108,11 +108,11 @@ const findRequestedBook = async (
   const requestedBook = await Book.findByPk(requestedBookId, { transaction });
 
   if (!requestedBook) {
-    throw createHttpError(404, "Requested book not found");
+    throw createHttpError(404, "Запитувану книгу не знайдено");
   }
 
   if (requestedBook.ownerId === senderId) {
-    throw createHttpError(400, "You cannot request your own book");
+    throw createHttpError(400, "Не можна надіслати запит на власну книгу");
   }
 
   return requestedBook;
@@ -127,13 +127,13 @@ const findRequestParticipants = async (
   const sender = await User.findByPk(senderId, { transaction });
 
   if (!sender) {
-    throw createHttpError(401, "Authenticated user no longer exists");
+    throw createHttpError(401, "Автентифікованого користувача більше не існує");
   }
 
   const recipient = await User.findByPk(recipientId, { transaction });
 
   if (!recipient) {
-    throw createHttpError(404, "Book owner not found");
+    throw createHttpError(404, "Власника книги не знайдено");
   }
 
   return { sender, recipient };
@@ -156,7 +156,7 @@ const findOwnedOfferedBooks = async (
   if (offeredBooks.length !== offeredBookIds.length) {
     throw createHttpError(
       400,
-      "Every offered book must belong to the authenticated user",
+      "Кожна запропонована книга має належати вам",
     );
   }
 
@@ -181,7 +181,7 @@ const ensureNoPendingRequest = async (
   if (existingRequest) {
     throw createHttpError(
       409,
-      "You already have a pending request for this book",
+      "У вас уже є активний запит на цю книгу",
     );
   }
 };
@@ -245,7 +245,7 @@ const sendRequestNotification = async (
   try {
     return await sendExchangeRequestEmail(notification);
   } catch (error) {
-    console.error("Failed to send exchange request email:", error);
+    console.error("Не вдалося надіслати лист із запитом на обмін:", error);
     return false;
   }
 };
@@ -283,7 +283,7 @@ export const updateExchangeRequestStatus = async (
     if (!mayRespond && !mayCancel) {
       throw createHttpError(
         403,
-        "Only the book owner may accept or reject; only the sender may cancel",
+        "Лише власник книги може прийняти або відхилити запит, а скасувати його може тільки відправник",
       );
     }
 
@@ -295,7 +295,7 @@ export const updateExchangeRequestStatus = async (
   });
 
   if (!exchangeRequest) {
-    throw createHttpError(404, "Exchange request not found");
+    throw createHttpError(404, "Запит на обмін не знайдено");
   }
 
   return exchangeRequest;

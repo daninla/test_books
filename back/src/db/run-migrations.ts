@@ -26,18 +26,18 @@ const run = async (): Promise<void> => {
       const executed = await umzug.executed();
       const pending = await umzug.pending();
 
-      console.info("Executed migrations:", executed.map(({ name }) => name));
-      console.info("Pending migrations:", pending.map(({ name }) => name));
+      console.info("Застосовані міграції:", executed.map(({ name }) => name));
+      console.info("Очікують застосування:", pending.map(({ name }) => name));
       return;
     }
 
-    throw new Error(`Unsupported migration command: ${action}`);
+    throw new Error(`Невідома команда міграції: ${action}`);
   } finally {
     await sequelize.close();
   }
 };
 
 void run().catch((error: unknown) => {
-  console.error("Migration command failed:", error);
+  console.error("Не вдалося виконати команду міграції:", error);
   process.exitCode = 1;
 });

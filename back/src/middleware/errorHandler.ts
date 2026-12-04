@@ -16,14 +16,14 @@ const errorHandler: ErrorRequestHandler = (
 ) => {
   if (createHttpError.isHttpError(error)) {
     response.status(error.statusCode).json({
-      message: error.expose ? error.message : "Internal server error",
+      message: error.expose ? error.message : "Внутрішня помилка сервера",
     });
     return;
   }
 
   if (error instanceof ZodError) {
     response.status(400).json({
-      message: "Validation failed",
+      message: "Помилка перевірки даних",
       errors: error.issues.map((issue) => ({
         field: issue.path.join("."),
         message: issue.message,
@@ -34,7 +34,7 @@ const errorHandler: ErrorRequestHandler = (
 
   if (error instanceof UniqueConstraintError) {
     response.status(409).json({
-      message: "A record with this value already exists",
+      message: "Запис із таким значенням уже існує",
       errors: error.errors.map(({ path, message }) => ({ path, message })),
     });
     return;
@@ -42,7 +42,7 @@ const errorHandler: ErrorRequestHandler = (
 
   if (error instanceof ValidationError) {
     response.status(400).json({
-      message: "Validation failed",
+      message: "Помилка перевірки даних",
       errors: error.errors.map(({ path, message }) => ({ path, message })),
     });
     return;
@@ -50,14 +50,19 @@ const errorHandler: ErrorRequestHandler = (
 
   if (error instanceof ForeignKeyConstraintError) {
     response.status(409).json({
-      message: "The requested change conflicts with related records",
+      message: "Зміна конфліктує з пов’язаними записами",
     });
     return;
   }
 
   if (error instanceof MulterError) {
     const statusCode = error.code === "LIMIT_FILE_SIZE" ? 413 : 400;
-    response.status(statusCode).json({ message: error.message });
+    response.status(statusCode).json({
+      message:
+        error.code === "LIMIT_FILE_SIZE"
+          ? "Файл перевищує дозволений розмір"
+          : "Не вдалося обробити завантажений файл",
+    });
     return;
   }
 
@@ -67,19 +72,19 @@ const errorHandler: ErrorRequestHandler = (
     error.status === 400 &&
     "body" in error
   ) {
-    response.status(400).json({ message: "Malformed JSON request body" });
+    response.status(400).json({ message: "Тіло запиту містить некоректний JSON" });
     return;
   }
 
-  console.error("Unhandled request error:", error);
-  response.status(500).json({ message: "Internal server error" });
+  console.error("Необроблена помилка запиту:", error);
+  response.status(500).json({ message: "Внутрішня помилка сервера" });
 };
 
 export const notFoundHandler: RequestHandler = (request, _response, next) =>
   next(
     createHttpError(
       404,
-      `Route not found: ${request.method} ${request.originalUrl}`,
+      `Маршрут не знайдено: ${request.method} ${request.originalUrl}`,
     ),
   );
 

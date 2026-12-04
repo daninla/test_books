@@ -1,4 +1,5 @@
 import axios from "axios";
+import { useAuthStore } from "@/features/auth/store";
 
 type ApiErrorResponse = {
   message?: string;
@@ -13,7 +14,7 @@ const api = axios.create({
 
 api.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
-    const accessToken = window.localStorage.getItem("accessToken");
+    const accessToken = useAuthStore.getState().accessToken;
 
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;

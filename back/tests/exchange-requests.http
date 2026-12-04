@@ -1,29 +1,29 @@
 @baseUrl = http://localhost:5000
 @testPassword = LocalTestPassword123!
 
-### Register sender — expected 201
+### Реєстрація відправника — очікується 201
 # @name registerSender
 POST {{baseUrl}}/api/register
 Content-Type: application/json
 
 {
-  "name": "REST Exchange Sender",
+  "name": "Тестовий відправник обміну",
   "email": "rest-sender-{{$guid}}@example.test",
   "password": "{{testPassword}}"
 }
 
-### Register recipient — expected 201
+### Реєстрація отримувача — очікується 201
 # @name registerRecipient
 POST {{baseUrl}}/api/register
 Content-Type: application/json
 
 {
-  "name": "REST Exchange Recipient",
+  "name": "Тестовий отримувач обміну",
   "email": "rest-recipient-{{$guid}}@example.test",
   "password": "{{testPassword}}"
 }
 
-### Login sender — expected 200
+### Вхід відправника — очікується 200
 # @name loginSender
 POST {{baseUrl}}/api/login
 Content-Type: application/json
@@ -33,7 +33,7 @@ Content-Type: application/json
   "password": "{{testPassword}}"
 }
 
-### Login recipient — expected 200
+### Вхід отримувача — очікується 200
 # @name loginRecipient
 POST {{baseUrl}}/api/login
 Content-Type: application/json
@@ -43,29 +43,29 @@ Content-Type: application/json
   "password": "{{testPassword}}"
 }
 
-### Sender creates a book to offer — expected 201
+### Відправник додає книгу для обміну — очікується 201
 # @name createOfferedBook
 POST {{baseUrl}}/api/me/books
 Authorization: Bearer {{loginSender.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
-  "name": "REST Offered Book",
-  "author": "Sender Author"
+  "name": "Тестова запропонована книга",
+  "author": "Автор відправника"
 }
 
-### Recipient creates a book to request — expected 201
+### Отримувач додає книгу для запиту — очікується 201
 # @name createRequestedBook
 POST {{baseUrl}}/api/me/books
 Authorization: Bearer {{loginRecipient.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
-  "name": "REST Requested Book",
-  "author": "Recipient Author"
+  "name": "Тестова запитувана книга",
+  "author": "Автор отримувача"
 }
 
-### Sender cannot request their own book — expected 400
+### Відправник не може надіслати запит на власну книгу — очікується 400
 POST {{baseUrl}}/api/exchange-requests
 Authorization: Bearer {{loginSender.response.body.$.accessToken}}
 Content-Type: application/json
@@ -75,7 +75,7 @@ Content-Type: application/json
   "offeredBookIds": [{{createOfferedBook.response.body.$.id}}]
 }
 
-### Sender cannot offer another user's book — expected 400
+### Відправник не може запропонувати чужу книгу — очікується 400
 POST {{baseUrl}}/api/exchange-requests
 Authorization: Bearer {{loginSender.response.body.$.accessToken}}
 Content-Type: application/json
@@ -85,7 +85,7 @@ Content-Type: application/json
   "offeredBookIds": [{{createRequestedBook.response.body.$.id}}]
 }
 
-### Create exchange request — expected 201; notificationSent may be false without SMTP
+### Створення запиту на обмін — очікується 201; без SMTP notificationSent може бути false
 # @name createExchangeRequest
 POST {{baseUrl}}/api/exchange-requests
 Authorization: Bearer {{loginSender.response.body.$.accessToken}}
@@ -96,7 +96,7 @@ Content-Type: application/json
   "offeredBookIds": [{{createOfferedBook.response.body.$.id}}]
 }
 
-### Duplicate pending request — expected 409
+### Повторний активний запит — очікується 409
 POST {{baseUrl}}/api/exchange-requests
 Authorization: Bearer {{loginSender.response.body.$.accessToken}}
 Content-Type: application/json
@@ -106,15 +106,15 @@ Content-Type: application/json
   "offeredBookIds": [{{createOfferedBook.response.body.$.id}}]
 }
 
-### List requests sent by sender — expected 200
+### Список надісланих запитів — очікується 200
 GET {{baseUrl}}/api/exchange-requests/sent?page=1&limit=20
 Authorization: Bearer {{loginSender.response.body.$.accessToken}}
 
-### List requests received by recipient — expected 200
+### Список отриманих запитів — очікується 200
 GET {{baseUrl}}/api/exchange-requests/received?page=1&limit=20
 Authorization: Bearer {{loginRecipient.response.body.$.accessToken}}
 
-### Sender cannot accept their own request — expected 403
+### Відправник не може прийняти власний запит — очікується 403
 PATCH {{baseUrl}}/api/exchange-requests/{{createExchangeRequest.response.body.$.request.id}}/status
 Authorization: Bearer {{loginSender.response.body.$.accessToken}}
 Content-Type: application/json
@@ -123,7 +123,7 @@ Content-Type: application/json
   "status": "accepted"
 }
 
-### Recipient accepts request — expected 200
+### Отримувач приймає запит — очікується 200
 # @name acceptExchangeRequest
 PATCH {{baseUrl}}/api/exchange-requests/{{createExchangeRequest.response.body.$.request.id}}/status
 Authorization: Bearer {{loginRecipient.response.body.$.accessToken}}
@@ -133,7 +133,7 @@ Content-Type: application/json
   "status": "accepted"
 }
 
-### Processed request cannot be changed again — expected 409
+### Опрацьований запит не можна змінити повторно — очікується 409
 PATCH {{baseUrl}}/api/exchange-requests/{{createExchangeRequest.response.body.$.request.id}}/status
 Authorization: Bearer {{loginRecipient.response.body.$.accessToken}}
 Content-Type: application/json
@@ -142,7 +142,7 @@ Content-Type: application/json
   "status": "rejected"
 }
 
-### A request can be created again after the previous one is processed — expected 201
+### Після опрацювання можна створити новий запит — очікується 201
 # @name createSecondRequest
 POST {{baseUrl}}/api/exchange-requests
 Authorization: Bearer {{loginSender.response.body.$.accessToken}}
@@ -153,7 +153,7 @@ Content-Type: application/json
   "offeredBookIds": [{{createOfferedBook.response.body.$.id}}]
 }
 
-### Sender cancels their pending request — expected 200
+### Відправник скасовує активний запит — очікується 200
 PATCH {{baseUrl}}/api/exchange-requests/{{createSecondRequest.response.body.$.request.id}}/status
 Authorization: Bearer {{loginSender.response.body.$.accessToken}}
 Content-Type: application/json
@@ -162,7 +162,7 @@ Content-Type: application/json
   "status": "cancelled"
 }
 
-### Login as admin for test cleanup — expected 200
+### Вхід адміністратора для очищення тестових даних — очікується 200
 # @name adminLogin
 POST {{baseUrl}}/api/login
 Content-Type: application/json
@@ -172,10 +172,10 @@ Content-Type: application/json
   "password": "PASTE_SEED_PASSWORD_HERE"
 }
 
-### Clean up sender and their books — expected 204
+### Видалення відправника та його книг — очікується 204
 DELETE {{baseUrl}}/api/users/{{registerSender.response.body.$.user.id}}
 Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
 
-### Clean up recipient and related exchanges — expected 204
+### Видалення отримувача та пов’язаних обмінів — очікується 204
 DELETE {{baseUrl}}/api/users/{{registerRecipient.response.body.$.user.id}}
 Authorization: Bearer {{adminLogin.response.body.$.accessToken}}

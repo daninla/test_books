@@ -5,10 +5,10 @@ export default function HomePage() {
     <Container component="main" maxWidth="sm" sx={{ py: 10 }}>
       <Paper elevation={2} sx={{ p: 5, textAlign: "center" }}>
         <Typography component="h1" variant="h3" gutterBottom>
-          Book Exchange
+          Обмін книжками
         </Typography>
         <Typography color="text.secondary">
-          Сервіс обміну книгами. Додаток готовий до розробки.
+          Сервіс обміну книгами. Застосунок готовий до розробки.
         </Typography>
       </Paper>
     </Container>

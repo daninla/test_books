@@ -16,7 +16,9 @@ export const uploadBookPhoto = multer({
   },
   fileFilter: (_request, file, callback) => {
     if (!ALLOWED_IMAGE_TYPES.has(file.mimetype)) {
-      callback(createHttpError(400, "Book photo must be JPEG, PNG, or WebP"));
+      callback(
+        createHttpError(400, "Обкладинка має бути у форматі JPEG, PNG або WebP"),
+      );
       return;
     }
 

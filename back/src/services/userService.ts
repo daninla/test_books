@@ -40,7 +40,7 @@ export const getUserById = async (id: number) => {
   const user = await User.findByPk(id, { attributes: [...publicAttributes] });
 
   if (!user) {
-    throw createHttpError(404, "User not found");
+    throw createHttpError(404, "Користувача не знайдено");
   }
 
   return toPublicUser(user);
@@ -63,7 +63,7 @@ export const updateUser = async (id: number, input: UpdateUserInput) => {
   const user = await User.findByPk(id);
 
   if (!user) {
-    throw createHttpError(404, "User not found");
+    throw createHttpError(404, "Користувача не знайдено");
   }
 
   const changes: {
@@ -90,7 +90,7 @@ export const deleteUser = async (id: number): Promise<void> => {
   const user = await User.findByPk(id);
 
   if (!user) {
-    throw createHttpError(404, "User not found");
+    throw createHttpError(404, "Користувача не знайдено");
   }
 
   await user.destroy();

@@ -16,7 +16,7 @@ export const sendExchangeRequestEmail = async (
   const password = process.env.SMTP_PASSWORD;
 
   if (!host || !user || !password) {
-    console.warn("SMTP is not configured; exchange notification was not sent.");
+    console.warn("SMTP не налаштовано: сповіщення про обмін не надіслано.");
     return false;
   }
 
@@ -35,14 +35,14 @@ export const sendExchangeRequestEmail = async (
   await transporter.sendMail({
     from: process.env.SMTP_FROM || user,
     to: input.recipientEmail,
-    subject: `Book Exchange: request for “${input.requestedBookName}”`,
+    subject: `Обмін книжками: запит на книгу «${input.requestedBookName}»`,
     text: [
-      `Новый запрос на обмен книги «${input.requestedBookName}».`,
+      `Новий запит на обмін книги «${input.requestedBookName}».`,
       "",
-      `Отправитель: ${input.senderName}`,
-      `Email отправителя: ${input.senderEmail}`,
+      `Відправник: ${input.senderName}`,
+      `Електронна адреса відправника: ${input.senderEmail}`,
       "",
-      "Книги, предложенные для обмена:",
+      "Книги, запропоновані для обміну:",
       offeredBooks,
     ].join("\n"),
   });

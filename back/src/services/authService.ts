@@ -10,7 +10,7 @@ const getJwtSecret = (): string => {
   const secret = process.env.JWT_SECRET;
 
   if (!secret) {
-    throw createHttpError(500, "Authentication is not configured");
+    throw createHttpError(500, "Автентифікацію не налаштовано");
   }
 
   return secret;
@@ -46,7 +46,7 @@ export const login = async (input: LoginInput) => {
     : false;
 
   if (!user || !passwordMatches) {
-    throw createHttpError(401, "Invalid email or password");
+    throw createHttpError(401, "Неправильна електронна адреса або пароль");
   }
 
   return createSession(user, secret);

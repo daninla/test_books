@@ -12,20 +12,20 @@ const authMiddleware: RequestHandler = (request, _response, next) => {
   const tokenMatch = authorization?.match(/^Bearer\s+(\S+)$/i);
 
   if (!tokenMatch) {
-    return next(createHttpError(401, "Authentication required"));
+    return next(createHttpError(401, "Потрібна автентифікація"));
   }
 
   const secret = process.env.JWT_SECRET;
 
   if (!secret) {
-    return next(createHttpError(500, "Authentication is not configured"));
+    return next(createHttpError(500, "Автентифікацію не налаштовано"));
   }
 
   try {
     const decoded = jwt.verify(tokenMatch[1], secret);
 
     if (typeof decoded !== "object" || decoded === null) {
-      return next(createHttpError(401, "Invalid access token"));
+      return next(createHttpError(401, "Недійсний токен доступу"));
     }
 
     const payload = decoded as AccessTokenPayload;
@@ -42,7 +42,7 @@ const authMiddleware: RequestHandler = (request, _response, next) => {
       payload.exp * 1000 <= Date.now() ||
       !USER_ROLES.includes(payload.role as (typeof USER_ROLES)[number])
     ) {
-      return next(createHttpError(401, "Invalid access token"));
+      return next(createHttpError(401, "Недійсний токен доступу"));
     }
 
     request.user = {
@@ -52,7 +52,7 @@ const authMiddleware: RequestHandler = (request, _response, next) => {
 
     return next();
   } catch {
-    return next(createHttpError(401, "Invalid or expired token"));
+    return next(createHttpError(401, "Токен недійсний або термін його дії минув"));
   }
 };
 
@@ -61,12 +61,12 @@ export const authorizeRoles = (
 ): RequestHandler =>
   (request, _response, next) => {
     if (!request.user) {
-      return next(createHttpError(401, "Authentication required"));
+      return next(createHttpError(401, "Потрібна автентифікація"));
     }
 
     if (!allowedRoles.includes(request.user.role)) {
       return next(
-        createHttpError(403, "You do not have permission to access this resource"),
+        createHttpError(403, "У вас недостатньо прав для доступу до цього ресурсу"),
       );
     }
 

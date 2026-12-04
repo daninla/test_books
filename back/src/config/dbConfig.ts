@@ -4,7 +4,7 @@ import { Sequelize } from "sequelize";
 const databaseUrl = process.env.DATABASE_URL;
 
 if (!databaseUrl) {
-  throw new Error("DATABASE_URL must be set");
+  throw new Error("Потрібно вказати змінну DATABASE_URL");
 }
 
 const sequelize = new Sequelize(databaseUrl, {

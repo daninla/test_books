@@ -8,8 +8,8 @@ export const userIdParamsSchema = z
   .object({
     id: z
       .string()
-      .regex(/^[1-9]\d*$/, "User ID must be a positive integer")
-      .refine((id) => Number.isSafeInteger(Number(id)), "User ID is too large"),
+      .regex(/^[1-9]\d*$/, "ID користувача має бути додатним цілим числом")
+      .refine((id) => Number.isSafeInteger(Number(id)), "ID користувача завеликий"),
   })
   .strict();
 
@@ -33,7 +33,7 @@ export const updateUserSchema = z
   })
   .strict()
   .refine((values) => Object.keys(values).length > 0, {
-    message: "At least one field must be provided",
+    message: "Потрібно вказати хоча б одне поле",
   });
 
 export type CreateUserInput = z.infer<typeof createUserSchema>;

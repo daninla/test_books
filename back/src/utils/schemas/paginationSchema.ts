@@ -8,11 +8,11 @@ const positiveIntegerQuery = (defaultValue: number, maxValue: number) =>
     (value) => (value === undefined ? String(defaultValue) : value),
     z
       .string()
-      .regex(/^\d+$/, "Expected a positive whole number")
+      .regex(/^\d+$/, "Очікується додатне ціле число")
       .transform(Number)
-      .refine(Number.isSafeInteger, "Number is too large")
-      .refine((value) => value >= 1, "Number must be at least 1")
-      .refine((value) => value <= maxValue, `Number must not exceed ${maxValue}`),
+      .refine(Number.isSafeInteger, "Число завелике")
+      .refine((value) => value >= 1, "Значення має бути не меншим за 1")
+      .refine((value) => value <= maxValue, `Значення не має перевищувати ${maxValue}`),
   );
 
 export const paginationSchema = z

@@ -2,18 +2,18 @@
 @testPassword = LocalTestPassword123!
 @seedPassword = PASTE_SEED_PASSWORD_HERE
 
-### Register book owner — expected 201
+### Реєстрація власника книг — очікується 201
 # @name registerBookOwner
 POST {{baseUrl}}/api/register
 Content-Type: application/json
 
 {
-  "name": "REST Books Owner",
+  "name": "Тестовий власник книг",
   "email": "rest-books-{{$guid}}@example.test",
   "password": "{{testPassword}}"
 }
 
-### Login book owner — expected 200
+### Вхід власника книг — очікується 200
 # @name loginBookOwner
 POST {{baseUrl}}/api/login
 Content-Type: application/json
@@ -23,35 +23,35 @@ Content-Type: application/json
   "password": "{{testPassword}}"
 }
 
-### Public book list with pagination — expected 200
+### Публічний список книг із пагінацією — очікується 200
 # @name listBooks
 GET {{baseUrl}}/api/books?page=1&limit=10
 
-### Search books by name or author — expected 200
+### Пошук книг за назвою або автором — очікується 200
 GET {{baseUrl}}/api/books?search=Кобзар
 
-### Invalid pagination rejected — expected 400
+### Некоректна пагінація відхиляється — очікується 400
 GET {{baseUrl}}/api/books?page=-1&limit=999999
 
-### View a listed book — expected 200
+### Перегляд книги зі списку — очікується 200
 GET {{baseUrl}}/api/books/{{listBooks.response.body.$.books[0].id}}
 
-### Unknown book — expected 404
+### Книгу не знайдено — очікується 404
 GET {{baseUrl}}/api/books/999999999
 
-### Create a book with a photo URL — expected 201
+### Створення книги із URL зображення — очікується 201
 # @name createUrlBook
 POST {{baseUrl}}/api/me/books
 Authorization: Bearer {{loginBookOwner.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
-  "name": "REST URL Photo Book",
-  "author": "Test Author",
+  "name": "Тестова книга із зовнішнім фото",
+  "author": "Тестовий автор",
   "photoUrl": "https://example.test/book.jpg"
 }
 
-### Create a book with a local photo — expected 201; returned photoUrl starts with /uploads/books/
+### Створення книги із завантаженим фото — очікується 201; photoUrl починається з /uploads/books/
 # @name createUploadedBook
 POST {{baseUrl}}/api/me/books
 Authorization: Bearer {{loginBookOwner.response.body.$.accessToken}}
@@ -60,11 +60,11 @@ Content-Type: multipart/form-data; boundary=RestClientBoundary
 --RestClientBoundary
 Content-Disposition: form-data; name="name"
 
-REST Uploaded Photo Book
+Тестова книга із завантаженим фото
 --RestClientBoundary
 Content-Disposition: form-data; name="author"
 
-Test Author
+Тестовий автор
 --RestClientBoundary
 Content-Disposition: form-data; name="photo"; filename="book-photo.png"
 Content-Type: image/png
@@ -72,10 +72,10 @@ Content-Type: image/png
 < ./book-photo.png
 --RestClientBoundary--
 
-### Uploaded photo is publicly served — expected 200
+### Завантажене фото доступне за URL — очікується 200
 GET {{baseUrl}}{{createUploadedBook.response.body.$.photoUrl}}
 
-### Reject unsupported upload type — expected 400
+### Непідтримуваний формат фото відхиляється — очікується 400
 POST {{baseUrl}}/api/me/books
 Authorization: Bearer {{loginBookOwner.response.body.$.accessToken}}
 Content-Type: multipart/form-data; boundary=RestClientBoundary
@@ -83,11 +83,11 @@ Content-Type: multipart/form-data; boundary=RestClientBoundary
 --RestClientBoundary
 Content-Disposition: form-data; name="name"
 
-Unsupported Photo Book
+Книга з непідтримуваним форматом фото
 --RestClientBoundary
 Content-Disposition: form-data; name="author"
 
-Test Author
+Тестовий автор
 --RestClientBoundary
 Content-Disposition: form-data; name="photo"; filename="book-photo.txt"
 Content-Type: text/plain
@@ -95,20 +95,20 @@ Content-Type: text/plain
 This is not an accepted image type
 --RestClientBoundary--
 
-### Personal book list — expected 200
+### Список власних книг — очікується 200
 GET {{baseUrl}}/api/me/books?page=1&limit=20
 Authorization: Bearer {{loginBookOwner.response.body.$.accessToken}}
 
-### Create a book without authentication — expected 401
+### Створення книги без автентифікації — очікується 401
 POST {{baseUrl}}/api/me/books
 Content-Type: application/json
 
 {
-  "name": "Unauthorized Book",
-  "author": "Nobody"
+  "name": "Книга без авторизації",
+  "author": "Невідомий автор"
 }
 
-### Login as admin to verify admin deletion and clean up — expected 200
+### Вхід адміністратора для перевірки видалення й очищення — очікується 200
 # @name adminLogin
 POST {{baseUrl}}/api/login
 Content-Type: application/json
@@ -118,17 +118,17 @@ Content-Type: application/json
   "password": "{{seedPassword}}"
 }
 
-### Admin can delete another user's uploaded book — expected 204
+### Адміністратор може видалити завантажену книгу іншого користувача — очікується 204
 DELETE {{baseUrl}}/api/books/{{createUploadedBook.response.body.$.id}}
 Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
 
-### Deleted uploaded photo is removed — expected 404
+### Після видалення книги фото також видаляється — очікується 404
 GET {{baseUrl}}{{createUploadedBook.response.body.$.photoUrl}}
 
-### Owner deletes own URL book — expected 204
+### Власник видаляє власну книгу з URL фото — очікується 204
 DELETE {{baseUrl}}/api/me/books/{{createUrlBook.response.body.$.id}}
 Authorization: Bearer {{loginBookOwner.response.body.$.accessToken}}
 
-### Clean up book owner — expected 204
+### Видалення тестового власника книг — очікується 204
 DELETE {{baseUrl}}/api/users/{{registerBookOwner.response.body.$.user.id}}
 Authorization: Bearer {{adminLogin.response.body.$.accessToken}}

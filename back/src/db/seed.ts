@@ -16,7 +16,7 @@ import {
 const seedPassword = process.env.SEED_PASSWORD;
 
 if (!seedPassword) {
-  throw new Error("SEED_PASSWORD must be set before running database seeds");
+  throw new Error("Перед заповненням бази даних потрібно вказати SEED_PASSWORD");
 }
 
 const run = async (): Promise<void> => {
@@ -45,7 +45,7 @@ const run = async (): Promise<void> => {
         const owner = usersByEmail.get(seedBook.ownerEmail);
 
         if (!owner) {
-          throw new Error(`Seed owner not found: ${seedBook.ownerEmail}`);
+          throw new Error(`Не знайдено власника книги для початкових даних: ${seedBook.ownerEmail}`);
         }
 
         const [book] = await Book.findOrCreate({
@@ -73,7 +73,7 @@ const run = async (): Promise<void> => {
       );
 
       if (!sender || !recipient || !requestedBook) {
-        throw new Error("Seed exchange request references missing seed records");
+        throw new Error("Початковий запит на обмін посилається на відсутні записи");
       }
 
       const [exchangeRequest] = await ExchangeRequest.findOrCreate({
@@ -97,7 +97,7 @@ const run = async (): Promise<void> => {
         );
 
         if (!offeredBook) {
-          throw new Error(`Seed offered book not found: ${offeredBookName}`);
+          throw new Error(`Не знайдено запропоновану книгу в початкових даних: ${offeredBookName}`);
         }
 
         await ExchangeRequestBook.findOrCreate({
@@ -121,7 +121,7 @@ const run = async (): Promise<void> => {
     ]);
 
     console.info(
-      `Seed complete: ${userCount} users, ${bookCount} books, ${requestCount} exchange requests.`,
+      `Базу заповнено: користувачів — ${userCount}, книг — ${bookCount}, запитів на обмін — ${requestCount}.`,
     );
   } finally {
     await sequelize.close();
@@ -129,6 +129,6 @@ const run = async (): Promise<void> => {
 };
 
 void run().catch((error: unknown) => {
-  console.error("Database seed failed:", error);
+  console.error("Не вдалося заповнити базу даних:", error);
   process.exitCode = 1;
 });

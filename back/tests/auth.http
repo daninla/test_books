@@ -2,21 +2,21 @@
 @testPassword = LocalTestPassword123!
 @seedPassword = PASTE_SEED_PASSWORD_HERE
 
-### API health — expected 200
+### Перевірка доступності API — очікується 200
 GET {{baseUrl}}/health
 
-### Register — expected 201
+### Реєстрація — очікується 201
 # @name registerAuthUser
 POST {{baseUrl}}/api/register
 Content-Type: application/json
 
 {
-  "name": "REST Auth User",
+  "name": "Тестовий користувач авторизації",
   "email": "rest-auth-{{$guid}}@example.test",
   "password": "{{testPassword}}"
 }
 
-### Login — expected 200
+### Вхід — очікується 200
 # @name loginAuthUser
 POST {{baseUrl}}/api/login
 Content-Type: application/json
@@ -26,7 +26,7 @@ Content-Type: application/json
   "password": "{{testPassword}}"
 }
 
-### Login with incorrect password — expected 401
+### Вхід із неправильним паролем — очікується 401
 POST {{baseUrl}}/api/login
 Content-Type: application/json
 
@@ -35,7 +35,7 @@ Content-Type: application/json
   "password": "incorrect-password"
 }
 
-### Invalid registration input — expected 400
+### Некоректні дані реєстрації — очікується 400
 POST {{baseUrl}}/api/register
 Content-Type: application/json
 
@@ -45,14 +45,14 @@ Content-Type: application/json
   "password": "short"
 }
 
-### Auth required for personal books — expected 401
+### Для доступу до власних книг потрібна автентифікація — очікується 401
 GET {{baseUrl}}/api/me/books
 
-### Invalid JWT rejected — expected 401
+### Недійсний JWT відхиляється — очікується 401
 GET {{baseUrl}}/api/me/books
 Authorization: Bearer invalid-token
 
-### Login as admin to clean up this test account; fill seedPassword first — expected 200
+### Увійдіть як адміністратор для видалення тестового облікового запису; спочатку вкажіть seedPassword — очікується 200
 # @name adminLogin
 POST {{baseUrl}}/api/login
 Content-Type: application/json
@@ -62,6 +62,6 @@ Content-Type: application/json
   "password": "{{seedPassword}}"
 }
 
-### Delete registered test user — expected 204
+### Видалення зареєстрованого тестового користувача — очікується 204
 DELETE {{baseUrl}}/api/users/{{registerAuthUser.response.body.$.user.id}}
 Authorization: Bearer {{adminLogin.response.body.$.accessToken}}

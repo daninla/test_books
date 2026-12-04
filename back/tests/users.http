@@ -2,7 +2,7 @@
 @testPassword = LocalTestPassword123!
 @seedPassword = PASTE_SEED_PASSWORD_HERE
 
-### Login as seed admin — set seedPassword above first; expected 200
+### Вхід адміністратора із seed — спочатку вкажіть seedPassword; очікується 200
 # @name adminLogin
 POST {{baseUrl}}/api/login
 Content-Type: application/json
@@ -12,10 +12,10 @@ Content-Type: application/json
   "password": "{{seedPassword}}"
 }
 
-### Users list without token — expected 401
+### Список користувачів без токена — очікується 401
 GET {{baseUrl}}/api/users?page=1&limit=20
 
-### Login as a regular seed user — expected 200
+### Вхід звичайного користувача із seed — очікується 200
 # @name userLogin
 POST {{baseUrl}}/api/login
 Content-Type: application/json
@@ -25,59 +25,59 @@ Content-Type: application/json
   "password": "{{seedPassword}}"
 }
 
-### Regular user cannot access admin user routes — expected 403
+### Звичайний користувач не має доступу до маршрутів адміністратора — очікується 403
 GET {{baseUrl}}/api/users?page=1&limit=20
 Authorization: Bearer {{userLogin.response.body.$.accessToken}}
 
-### Admin lists users — expected 200
+### Адміністратор переглядає список користувачів — очікується 200
 GET {{baseUrl}}/api/users?page=1&limit=20
 Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
 
-### Admin creates user — expected 201
+### Адміністратор створює користувача — очікується 201
 # @name createUser
 POST {{baseUrl}}/api/users
 Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
-  "name": "REST Admin Created User",
+  "name": "Користувач, створений адміністратором",
   "email": "rest-admin-created-{{$guid}}@example.test",
   "password": "{{testPassword}}",
   "role": "user"
 }
 
-### Admin reads user — expected 200
+### Адміністратор переглядає користувача — очікується 200
 GET {{baseUrl}}/api/users/{{createUser.response.body.$.id}}
 Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
 
-### Admin updates user — expected 200
+### Адміністратор оновлює користувача — очікується 200
 PATCH {{baseUrl}}/api/users/{{createUser.response.body.$.id}}
 Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
-  "name": "REST Admin Updated User"
+  "name": "Оновлений користувач"
 }
 
-### Invalid user update — expected 400
+### Некоректне оновлення користувача — очікується 400
 PATCH {{baseUrl}}/api/users/{{createUser.response.body.$.id}}
 Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {}
 
-### Regular user cannot create an admin account — expected 403
+### Звичайний користувач не може створити адміністратора — очікується 403
 POST {{baseUrl}}/api/users
 Authorization: Bearer {{userLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
-  "name": "Not Allowed",
+  "name": "Не дозволено",
   "email": "not-allowed@example.test",
   "password": "{{testPassword}}",
   "role": "admin"
 }
 
-### Admin deletes user — expected 204
+### Адміністратор видаляє користувача — очікується 204
 DELETE {{baseUrl}}/api/users/{{createUser.response.body.$.id}}
 Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
